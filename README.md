@@ -61,8 +61,8 @@ on another host set the same `Cache-Control` for those folders.
 
 ## What a first visit downloads
 
-The loading screen waits for under 1 MB: the script, the typefaces, the seven skies and a small preview of
-every surface. The site then opens, and the rest arrives behind it: the full surfaces, the project photographs
+The loading screen waits for under 1 MB: the script, the typefaces, the night sky and a small preview of
+every surface. The site then opens, and the rest arrives behind it: the other skies, the full surfaces, the project photographs
 and the scanned objects (14 MB), a few files at a time and nearest to the camera first, so each storey is
 furnished before the visitor reaches it. `node tools/net.mjs <url> [mbps]` measures both halves.
 

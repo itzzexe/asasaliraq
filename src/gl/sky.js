@@ -119,10 +119,12 @@ void main() {
 }`;
 
 export function createSky(manager) {
-  const loader = new THREE.TextureLoader(manager);
-  const tex = {};
+  // The story opens at night and stays there for the whole first chapter: only that sky is fetched before
+  // the site opens. The others follow at once (`rest`), long before the scroll can reach them.
+  const loader = new THREE.TextureLoader(manager), images = new THREE.ImageLoader();
+  const tex = {}, FIRST = TRACK[0][1];
   for (const id in SKIES) {
-    const t = tex[id] = loader.load(`/sky/${id}.webp`);
+    const t = tex[id] = id === FIRST ? loader.load(`/sky/${id}.webp`) : new THREE.Texture();
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
     t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
@@ -145,6 +147,10 @@ export function createSky(manager) {
   mesh.renderOrder = -1000;
   mesh.name = 'sky';
 
+  const rest = () => Promise.all(Object.keys(SKIES).filter((id) => id !== FIRST).map((id) => new Promise((resolve) => {
+    images.load(`/sky/${id}.webp`, (img) => { tex[id].image = img; tex[id].needsUpdate = true; resolve(); }, undefined, resolve);
+  })));
+
   const update = (day, time) => {
     uniforms.uZenith.value.copy(day.zen);
     uniforms.uHorizon.value.copy(day.hor);
@@ -159,7 +165,7 @@ export function createSky(manager) {
     // turn the panorama so that its sun stands where the scene's sun is
     uniforms.uTurn.value = (SUN_U - 0.5) - Math.atan2(day.dir.z, day.dir.x) / (Math.PI * 2);
   };
-  return { mesh, mat, uniforms, update };
+  return { mesh, mat, uniforms, update, rest };
 }
 
 /**

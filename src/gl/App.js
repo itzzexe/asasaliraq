@@ -100,7 +100,7 @@ export class App {
 
   async init() {
     const { renderer, scene } = this;
-    // The loading screen waits only for what the first frame needs: the skies, a small preview of every
+    // The loading screen waits only for what the first frame needs: the night sky, a small preview of every
     // surface and the typefaces (under 1 MB). Scanned objects and full surfaces follow once the site is open.
     const M = this.M = createMaterials(this.manager, renderer);
     const A = this.A = new Assets();
@@ -205,10 +205,12 @@ export class App {
     this.render(0.016); // one real frame behind the loading screen: shadow maps, lens and grade are ready when it lifts
     this.ready = true;
 
-    // the rest arrives behind the open site: full surfaces, then every scanned object, nearest first
-    // phones and slow connections are given lighter files: half-size textures, which a small screen cannot tell apart
+    // The rest arrives behind the open site: the skies of the later hours first (small, and the scroll must
+    // never outrun them), then full surfaces and every scanned object, nearest the camera first.
+    // Phones and slow connections are given lighter files: half-size textures, which a small screen cannot tell apart.
     const lite = this.lite = this._lite();
-    this.settled = Promise.all([
+    const skies = Promise.race([this.sky.rest(), new Promise((resolve) => setTimeout(resolve, 6000))]);
+    this.settled = skies.then(() => Promise.all([
       M.sharpen(this.camera, lite),
       A.start(this.camera, {
         lite,
@@ -219,7 +221,7 @@ export class App {
           this.down.shadow.needsUpdate = true;
         },
       }),
-    ]);
+    ]));
   }
 
   /** Whether to fetch the lighter models and surfaces: on a phone, on request, or when the first files came in slowly. */
