@@ -1,5 +1,12 @@
 import * as THREE from 'three';
-import { BRAND } from './layout.js';
+import { BRAND, LV } from './layout.js';
+
+// The storey where each scanned surface is mostly seen: full scans are fetched nearest the camera first.
+// The structural concrete is everywhere, so it has no home and goes before the rest.
+const HOME = {
+  concrete_pavers: LV.g, marble_01: LV.g, excavated_soil_wall: LV.b2, rusty_metal_02: LV.b2,
+  concrete_wall_004: LV.b1, concrete_floor_worn_001: LV.b1, herringbone_parquet: LV.l1, oak_veneer_01: (LV.l1 + LV.l2) / 2,
+};
 
 /**
  * Shared material library. PBR sets are real scanned surfaces (Poly Haven, CC0).
@@ -9,22 +16,49 @@ export function createMaterials(manager, renderer) {
   const loader = new THREE.TextureLoader(manager);
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-  const tex = (path, srgb) => {
-    const t = loader.load(path);
+  const setup = (t, srgb) => {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = aniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
+  // an image fetched and decoded off the main thread, so that showing it never stalls a frame
+  const image = (path) => { const img = new Image(); img.src = path; return img.decode().then(() => img); };
+
+  // Everything below is fetched after the site has opened (see `sharpen`), a few files at a time.
+  const jobs = [];
+
+  /** A picture that is not needed to open the site (project photographs): empty until it arrives. */
+  const tex = (path, srgb) => {
+    const t = setup(new THREE.Texture(), srgb);
+    jobs.push({ run: () => image(path).then((img) => { t.image = img; t.needsUpdate = true; }) });
+    return t;
+  };
+
+  // Scanned surfaces come in two steps: a small preview that the loading screen waits for (a few KB),
+  // then the full scan, swapped in wherever the preview is used.
+  const maps = new Map();
+  const surface = (name, map, srgb) => {
+    const path = `/textures/${name}/${map}.webp`;
+    let s = maps.get(path);
+    if (!s) maps.set(path, s = { path, srgb, y: HOME[name], low: setup(loader.load(path.replace('.webp', '-s.webp')), srgb), users: [] });
+    return s;
+  };
+  const sharpenSurface = (s) => image(s.path).then((img) => {
+    const t = setup(new THREE.Texture(img), s.srgb);
+    t.needsUpdate = true;
+    for (const [m, k] of s.users) m[k] = t;
+    s.low.dispose();
+  });
 
   const pbr = (name, o = {}) => {
-    const arm = tex(`/textures/${name}/arm.webp`, false);
-    return new THREE.MeshStandardMaterial({
-      map: tex(`/textures/${name}/diff.webp`, true),
-      normalMap: tex(`/textures/${name}/nor.webp`, false),
-      aoMap: arm,
-      roughnessMap: arm,
-      metalnessMap: o.metal ? arm : null,
+    const diff = surface(name, 'diff', true), nor = surface(name, 'nor', false), arm = surface(name, 'arm', false);
+    const m = new THREE.MeshStandardMaterial({
+      map: diff.low,
+      normalMap: nor.low,
+      aoMap: arm.low,
+      roughnessMap: arm.low,
+      metalnessMap: o.metal ? arm.low : null,
       metalness: o.metal ? 1 : 0,
       roughness: o.roughness ?? 1,
       color: o.color ?? 0xffffff,
@@ -32,6 +66,9 @@ export function createMaterials(manager, renderer) {
       envMapIntensity: o.env ?? 1,
       side: o.side ?? THREE.FrontSide,
     });
+    diff.users.push([m, 'map']); nor.users.push([m, 'normalMap']); arm.users.push([m, 'aoMap'], [m, 'roughnessMap']);
+    if (o.metal) arm.users.push([m, 'metalnessMap']);
+    return m;
   };
 
   const std = (color, roughness = 0.8, metalness = 0, o = {}) =>
@@ -50,7 +87,6 @@ export function createMaterials(manager, renderer) {
     rust: pbr('rusty_metal_02', { metal: true, color: 0xd8c9bd, side: THREE.DoubleSide }),
     oak: pbr('oak_veneer_01', { roughness: 0.85 }),
     oakDark: pbr('oak_veneer_01', { roughness: 0.8, color: 0x4a3b30 }),
-    sand: pbr('gravelly_sand', { color: 0x8f8573 }),
     pavers: pbr('concrete_pavers', { color: 0xb8b4ac }),
 
     // --- plain materials
@@ -97,6 +133,24 @@ export function createMaterials(manager, renderer) {
   M.poche = std(0x0d1218, 0.9);
 
   M.tex = tex;
+  for (const s of maps.values()) jobs.push({ run: () => sharpenSurface(s), surface: true, y: s.y });
+  /**
+   * Fetches the full surfaces (those of the storey the camera `eye` is on first), then the pictures.
+   * Call once the site can open. Resolves when all have arrived.
+   */
+  M.sharpen = (eye, limit = 3) => {
+    const pick = () => {
+      let best = -1, bestD = Infinity;
+      for (let i = 0; i < jobs.length; i++) {
+        const j = jobs[i];
+        const d = !j.surface ? 1e6 + i : j.y === undefined ? -1 : Math.abs(j.y - (eye ? eye.position.y : 0));
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      return best < 0 ? null : jobs.splice(best, 1)[0];
+    };
+    const run = () => { const job = pick(); return job ? job.run().catch((e) => console.warn('[asas] picture failed to load', e)).then(run) : null; };
+    return Promise.all(Array.from({ length: limit }, run));
+  };
   M.std = std;
   M.aniso = aniso;
   return M;

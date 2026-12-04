@@ -320,7 +320,7 @@ lpath.style.strokeDasharray = plen;
 lpath.style.strokeDashoffset = plen;
 let shown = 0, loaded = 0, ready = false;
 const tickLoader = () => {
-  shown += (loaded - shown) * 0.08;
+  shown += (loaded - shown) * (ready ? 0.22 : 0.08); // once the scene is built there is nothing left to wait for
   if (ready && loaded - shown < 0.004) shown = 1;
   $('#loader-pct').textContent = String(Math.round(shown * 100)).padStart(3, '0');
   $('#loader-bar').style.transform = `scaleX(${shown})`;
@@ -331,7 +331,7 @@ const tickLoader = () => {
     loader.classList.add('is-ready');
     $('#loader-pct').nextElementSibling.textContent = STR[lang]['load.ready'];
     // nothing to choose: the doors open by themselves once the scene is built
-    if (!QA) setTimeout(enter, reduced ? 200 : 900);
+    if (!QA) setTimeout(enter, reduced ? 200 : 600);
   }
 };
 requestAnimationFrame(tickLoader);
@@ -488,6 +488,7 @@ async function boot() {
     lenis?.destroy(); lenis = null;
     app.setFade(1); app.setBars(0);
     app.grade.uniforms.uFade.value = 1; app.grade.uniforms.uBars.value = 0;
+    await app.settled; // the pictures are compared with every object in place
     window.__qa = {
       ready: true, app, games,
       goto: (t) => { scrollTo(0, timeToScroll(t)); film.t = film.target = t; app.jump(t); app.render(0.016); updateUI(t, app.camera.position.y, true); },

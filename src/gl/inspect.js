@@ -21,6 +21,9 @@ export const ITEMS = {
   hammer: (a) => a.A.place('sledgehammer_01', 0, 0, 0),
 };
 
+// items that are scanned objects: their file may still be on its way when the visitor asks for them
+const NEEDS = { generator: 'portable_generator', cement: 'cement_bag', hammer: 'sledgehammer_01' };
+
 const ease = (dt, k) => 1 - Math.exp(-dt * k);
 
 export class Inspector {
@@ -49,6 +52,13 @@ export class Inspector {
   open(id) {
     const make = ITEMS[id];
     if (!make || this.id === id) return;
+    const need = NEEDS[id], A = this.app.A;
+    if (need && !A.has(need)) {
+      this.wanted = id;
+      A.request(need).then(() => { if (this.wanted === id && A.has(need)) this.open(id); });
+      return;
+    }
+    this.wanted = null;
     this._clear();
     let obj;
     try { obj = make(this.app); } catch (e) { console.warn('[asas] nothing to inspect', id, e); }
@@ -71,6 +81,7 @@ export class Inspector {
   }
 
   close() {
+    this.wanted = null;
     if (!this.on) return;
     this.on = false;
     this.onChange?.(null);

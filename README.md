@@ -54,8 +54,17 @@ npm run build     # static output in dist/
 npm run preview   # serves dist/ on http://localhost:4173
 ```
 
-`dist/` is a plain static site (about 28 MB, most of it 3D models that load once): upload its contents to the
+`dist/` is a plain static site (about 28 MB, most of it 3D models): upload its contents to the
 root of the domain on any host (asset paths are root-absolute, so it must not sit in a sub-folder).
+`vercel.json` gives the models, surfaces, skies, photographs and fonts a one-week browser cache on Vercel;
+on another host set the same `Cache-Control` for those folders.
+
+## What a first visit downloads
+
+The loading screen waits for under 1 MB: the script, the typefaces, the seven skies and a small preview of
+every surface. The site then opens, and the rest arrives behind it: the full surfaces, the project photographs
+and the scanned objects (14 MB), a few files at a time and nearest to the camera first, so each storey is
+furnished before the visitor reaches it. `node tools/net.mjs <url> [mbps]` measures both halves.
 
 ## How the picture is made
 
@@ -79,7 +88,8 @@ root of the domain on any host (asset paths are root-absolute, so it must not si
 - **Film shots:** `SHOTS` in `src/gl/camera.js` · **Tour zones and hotspots:** `ZONES` in `src/gl/tour.js`
 - **What furnishes each storey:** `src/gl/floors.js`
 - **Adding a scanned model or a sky:** `node tools/fetch-polyhaven.mjs <rawDir> models <id>…` /
-  `skies <id>…`, then list the model in `MODEL_IDS` (`src/gl/assets.js`) or the sky in `SKIES` (`src/gl/sky.js`)
+  `skies <id>…`, then place the model with `A.place('<id>', …)` in `src/gl/floors.js` or list the sky in `SKIES` (`src/gl/sky.js`).
+  After adding a surface to `public/textures/`, run `node tools/make-previews.mjs`
 
 ## Structure
 
@@ -103,7 +113,7 @@ assets-src/             originals; legacy-photo-layer/ is an earlier image-based
 ## Behaviour worth knowing
 
 - Arabic (RTL) is the default; the header button switches to English and mirrors the layout.
-- The site is silent: there is no music or sound, and nothing to choose at the start. The loader draws the mark while the scene downloads, then opens the site by itself.
+- The site is silent: there is no music or sound, and nothing to choose at the start. The loader draws the mark while the first frame is prepared, then opens the site by itself.
 - `prefers-reduced-motion` disables smooth scrolling, entrance animation and the viewer's auto-rotation.
 - Without WebGL the site falls back to a readable static page over the company's cover photograph.
 - On touch screens the tour starts from its button (a drag scrolls the page, as visitors expect).

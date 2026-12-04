@@ -100,16 +100,19 @@ export class App {
 
   async init() {
     const { renderer, scene } = this;
+    // The loading screen waits only for what the first frame needs: the skies, a small preview of every
+    // surface and the typefaces (under 1 MB). Scanned objects and full surfaces follow once the site is open.
     const M = this.M = createMaterials(this.manager, renderer);
-    const A = this.A = new Assets(this.manager);
+    const A = this.A = new Assets();
+    this.sky = createSky(this.manager);
+    const first = new Promise((resolve) => { this.manager.onLoad = resolve; setTimeout(resolve, 15000); });
     await Promise.all([
-      A.load(),
+      first,
       document.fonts.load('500 20px "SST Arabic"', 'أساس العراق'),
       document.fonts.load('500 14px "IBM Plex Mono"'),
       document.fonts.load('700 20px "Saira Condensed"'),
     ]);
 
-    this.sky = createSky(this.manager);
     scene.add(this.sky.mesh);
     this.env = createEnvironment(renderer, this.sky);
 
@@ -198,8 +201,34 @@ export class App {
     sampleDay(0, this.day);
     this._applyDay(0, 0, true);
     this.rig.update(0.016, 0);
-    try { await renderer.compileAsync(scene, this.camera); } catch { /* optional */ }
+    try { await this._warm(scene); } catch { /* optional */ }
+    this.render(0.016); // one real frame behind the loading screen: shadow maps, lens and grade are ready when it lifts
     this.ready = true;
+
+    // the rest arrives behind the open site: full surfaces, then every scanned object, nearest first
+    this.settled = Promise.all([
+      M.sharpen(this.camera),
+      A.start(this.camera, {
+        // shaders of a new object are built off the main thread before it is shown, so the film never stalls
+        prepare: (root) => this._warm(root, scene),
+        onFill: (holders) => {
+          for (const h of holders) sortLayers(h);
+          this.down.shadow.needsUpdate = true;
+        },
+      }),
+    ]);
+  }
+
+  /**
+   * Builds the shaders of `root` without blocking. The picture is drawn into the lens chain's buffer, not the
+   * screen, and shaders are specific to where they draw: they have to be built with that buffer selected.
+   */
+  _warm(root, into = null) {
+    const { renderer } = this, was = renderer.getRenderTarget();
+    renderer.setRenderTarget(this.composer.renderTarget1);
+    let done;
+    try { done = renderer.compileAsync(root, this.camera, into); } finally { renderer.setRenderTarget(was); }
+    return done;
   }
 
   /** Dust in the air: catches the light and gives the interiors depth. */
