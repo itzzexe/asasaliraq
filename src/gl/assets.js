@@ -34,6 +34,7 @@ export class Assets {
     this.limit = 3;
     this.eye = null;
     this.onFill = null;
+    this.dir = '/models/';
   }
 
   has(id) { return this.models.has(id); }
@@ -61,9 +62,13 @@ export class Assets {
     return holder;
   }
 
-  /** Starts fetching. `eye` is the camera: whatever stands nearest to it is fetched first. Resolves when all have arrived. */
-  start(eye, { prepare, onFill } = {}) {
+  /**
+   * Starts fetching. `eye` is the camera: whatever stands nearest to it is fetched first. `lite` takes the
+   * lighter files (public/models/lite, written by tools/make-lite.mjs). Resolves when all have arrived.
+   */
+  start(eye, { lite, prepare, onFill } = {}) {
     this.eye = eye; this.prepare = prepare; this.onFill = onFill;
+    if (lite) this.dir = '/models/lite/';
     return new Promise((resolve) => { this._idle = resolve; this._pump(); this._rest(); });
   }
 
@@ -98,7 +103,7 @@ export class Assets {
     this.busy++;
     const promise = new Promise((resolve) => {
       const done = () => { this.busy--; resolve(); this._pump(); this._rest(); };
-      this.loader.load(`/models/${id}.glb`, (gltf) => {
+      this.loader.load(`${this.dir}${id}.glb`, (gltf) => {
         const root = gltf.scene;
         root.traverse((o) => {
           if (o.isMesh) {

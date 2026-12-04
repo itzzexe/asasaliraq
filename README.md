@@ -66,6 +66,10 @@ every surface. The site then opens, and the rest arrives behind it: the full sur
 and the scanned objects (14 MB), a few files at a time and nearest to the camera first, so each storey is
 furnished before the visitor reaches it. `node tools/net.mjs <url> [mbps]` measures both halves.
 
+Phones, visitors with data-saving on, and connections on which those first files arrived at under 2.5 Mbit/s
+are given a lighter set instead: the same objects with 512 px textures (`public/models/lite/`, 9 MB against 16)
+and 512 px surfaces (0.6 MB against 3). `?lite` and `?full` in the address force either set.
+
 ## How the picture is made
 
 - **Geometry**: the towers, storeys, plaza and city are built in code (`src/gl/towers.js`, `floors.js`,
@@ -89,7 +93,7 @@ furnished before the visitor reaches it. `node tools/net.mjs <url> [mbps]` measu
 - **What furnishes each storey:** `src/gl/floors.js`
 - **Adding a scanned model or a sky:** `node tools/fetch-polyhaven.mjs <rawDir> models <id>…` /
   `skies <id>…`, then place the model with `A.place('<id>', …)` in `src/gl/floors.js` or list the sky in `SKIES` (`src/gl/sky.js`).
-  After adding a surface to `public/textures/`, run `node tools/make-previews.mjs`
+  After adding a model or a surface, run `node tools/make-lite.mjs` (previews and the lighter set, see below)
 
 ## Structure
 

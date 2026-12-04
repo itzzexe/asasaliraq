@@ -206,9 +206,12 @@ export class App {
     this.ready = true;
 
     // the rest arrives behind the open site: full surfaces, then every scanned object, nearest first
+    // phones and slow connections are given lighter files: half-size textures, which a small screen cannot tell apart
+    const lite = this.lite = this._lite();
     this.settled = Promise.all([
-      M.sharpen(this.camera),
+      M.sharpen(this.camera, lite),
       A.start(this.camera, {
+        lite,
         // shaders of a new object are built off the main thread before it is shown, so the film never stalls
         prepare: (root) => this._warm(root, scene),
         onFill: (holders) => {
@@ -217,6 +220,24 @@ export class App {
         },
       }),
     ]);
+  }
+
+  /** Whether to fetch the lighter models and surfaces: on a phone, on request, or when the first files came in slowly. */
+  _lite() {
+    const q = new URLSearchParams(location.search);
+    if (q.has('lite')) return true;
+    if (q.has('full')) return false;
+    if (this.tier === 'low' || navigator.connection?.saveData) return true;
+    let before = null;
+    try { before = localStorage.getItem('asas-net'); } catch { /* private mode */ }
+    // how fast did the skies and previews arrive? (nothing to measure when they came from the cache)
+    const got = performance.getEntriesByType('resource').filter((e) => /[/](sky|textures)[/]/.test(e.name) && e.transferSize > 0);
+    const bytes = got.reduce((a, e) => a + e.transferSize, 0);
+    if (bytes < 60000) return before === 'slow'; // keep what this browser already holds
+    const ms = Math.max(...got.map((e) => e.responseEnd)) - Math.min(...got.map((e) => e.fetchStart));
+    const slow = (bytes * 8) / Math.max(ms, 1) < 2500; // kbit/s
+    try { localStorage.setItem('asas-net', slow ? 'slow' : 'fast'); } catch { /* private mode */ }
+    return slow;
   }
 
   /**

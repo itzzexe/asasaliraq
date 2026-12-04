@@ -44,7 +44,7 @@ export function createMaterials(manager, renderer) {
     if (!s) maps.set(path, s = { path, srgb, y: HOME[name], low: setup(loader.load(path.replace('.webp', '-s.webp')), srgb), users: [] });
     return s;
   };
-  const sharpenSurface = (s) => image(s.path).then((img) => {
+  const sharpenSurface = (s, lite) => image(lite ? s.path.replace('.webp', '-m.webp') : s.path).then((img) => {
     const t = setup(new THREE.Texture(img), s.srgb);
     t.needsUpdate = true;
     for (const [m, k] of s.users) m[k] = t;
@@ -133,12 +133,13 @@ export function createMaterials(manager, renderer) {
   M.poche = std(0x0d1218, 0.9);
 
   M.tex = tex;
-  for (const s of maps.values()) jobs.push({ run: () => sharpenSurface(s), surface: true, y: s.y });
+  for (const s of maps.values()) jobs.push({ run: (lite) => sharpenSurface(s, lite), surface: true, y: s.y });
   /**
    * Fetches the full surfaces (those of the storey the camera `eye` is on first), then the pictures.
+   * `lite` takes the 512 px surfaces instead of the full scans.
    * Call once the site can open. Resolves when all have arrived.
    */
-  M.sharpen = (eye, limit = 3) => {
+  M.sharpen = (eye, lite = false, limit = 3) => {
     const pick = () => {
       let best = -1, bestD = Infinity;
       for (let i = 0; i < jobs.length; i++) {
@@ -148,7 +149,7 @@ export function createMaterials(manager, renderer) {
       }
       return best < 0 ? null : jobs.splice(best, 1)[0];
     };
-    const run = () => { const job = pick(); return job ? job.run().catch((e) => console.warn('[asas] picture failed to load', e)).then(run) : null; };
+    const run = () => { const job = pick(); return job ? job.run(lite).catch((e) => console.warn('[asas] picture failed to load', e)).then(run) : null; };
     return Promise.all(Array.from({ length: limit }, run));
   };
   M.std = std;

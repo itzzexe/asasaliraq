@@ -16,8 +16,8 @@ const t0 = Date.now();
 await page.goto(url, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('#loader.is-gone', { state: 'attached', timeout: 600000 });
 opened = Date.now() - t0;
-// the rest arrives behind the open site: wait until nothing has finished for 4 s (2 minutes at most)
-for (let last = -1, quiet = 0, i = 0; i < 240 && quiet < 8; i++) { await page.waitForTimeout(500); const n = [...reqs.values()].filter((r) => r.bytes).length; quiet = n === last ? quiet + 1 : 0; last = n; }
+// the rest arrives behind the open site: wait until nothing has finished for 15 s (4 minutes at most)
+for (let last = -1, quiet = 0, i = 0; i < 480 && quiet < 30; i++) { await page.waitForTimeout(500); const n = [...reqs.values()].filter((r) => r.bytes).length; quiet = n === last ? quiet + 1 : 0; last = n; }
 const settled = Date.now() - t0;
 const all = [...reqs.values()].filter((r) => r.bytes);
 const kind = (u) => (/\.glb/.test(u) ? 'models' : /\/sky\//.test(u) ? 'skies' : /\/textures\//.test(u) ? 'textures' : /\.(js)(\?|$)/.test(u) ? 'js' : /\.css/.test(u) ? 'css' : /\.(woff2?|ttf)/.test(u) ? 'fonts' : /\.(webp|jpg|png|svg)/.test(u) ? 'images' : 'other');
@@ -26,6 +26,6 @@ const tot = (list) => (list.reduce((a, r) => a + r.bytes, 0) / 1048576).toFixed(
 const before = all.filter((r) => r.before), after = all.filter((r) => !r.before);
 console.log('opened after', (opened / 1000).toFixed(1) + ' s', mbps ? `(at ${mbps} Mbps)` : '(no throttle)');
 console.log('before opening:', before.length, 'files,', tot(before), JSON.stringify(sum(before)));
-console.log('after opening: ', after.length, 'files,', tot(after), JSON.stringify(sum(after)), '- all in by', ((settled - 4000) / 1000).toFixed(1) + ' s');
+console.log('after opening: ', after.length, 'files,', tot(after), JSON.stringify(sum(after)), '- all in by', ((settled - 15000) / 1000).toFixed(1) + ' s');
 console.log('largest before opening:'); for (const r of before.sort((a, b) => b.bytes - a.bytes).slice(0, 8)) console.log('  ', (r.bytes / 1024).toFixed(0).padStart(6) + ' KB', r.enc.padEnd(4), r.url.replace(/^https?:\/\/[^/]+/, '').slice(0, 70), '|', r.cache.slice(0, 40));
 await browser.close();
