@@ -1,0 +1,14 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# SST Arabic is a commercial Monotype font: it may not be redistributed, so it is not in this
+# (public) repository. Put the licensed files in public/fonts/ locally and on the host.
+public/fonts/SST-Arabic-Medium.ttf
+public/fonts/SST-Arabic-Medium.woff2
+
+# local noise
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

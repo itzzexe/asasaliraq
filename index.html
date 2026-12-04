@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>أساس العراق — للاستثمارات العقارية</title>
+  <meta name="description" content="شركة أساس العراق: شركة عراقية تأسست عام 2018، إحدى الشركات الرائدة في الاستثمارات العقارية وأعمال الإنشاءات وتطوير البنية التحتية." />
+  <meta name="theme-color" content="#050b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="أساس العراق" />
+  <meta property="og:title" content="أساس العراق — للاستثمارات العقارية" />
+  <meta property="og:description" content="من الأساس إلى القمّة: رحلة سينمائية داخل هوية أساس العراق للاستثمارات العقارية." />
+  <meta property="og:image" content="/brand/og.jpg" />
+  <meta property="og:locale" content="ar_IQ" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/brand/mark.svg" />
+  <link rel="icon" type="image/png" href="/brand/icon.png" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <a class="skip" href="#story" data-i18n="skip">تخطَّ إلى المحتوى</a>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="tourpad" id="tourpad" aria-hidden="true"></div>
+  <div class="spots" id="spots"></div>
+  <button class="tourgo" id="tour-go" type="button">
+    <i class="tourgo__ico" aria-hidden="true"></i>
+    <span><b data-i18n="tour.go">جولة 360°</b><small id="tour-go-sub">ادخل الطابق وانظر في كل اتجاه</small></span>
+  </button>
+
+  <!-- ───────────── 360° tour ───────────── -->
+  <div class="tourbar" id="tourbar" hidden>
+    <div class="tourbar__where"><span class="mono">360°</span><b id="tour-title"></b></div>
+    <p class="tourbar__hint" id="tour-hint"></p>
+    <div class="tourbar__nav">
+      <button class="tourbar__step" type="button" id="tour-down" data-i18n-aria="tour.down" aria-label="الطابق السابق"><i></i></button>
+      <button class="tourbar__step tourbar__step--up" type="button" id="tour-up" data-i18n-aria="tour.up" aria-label="الطابق التالي"><i></i></button>
+      <button class="linkbtn" type="button" id="tour-exit"><span data-i18n="tour.exit">متابعة الرحلة</span><kbd>Esc</kbd></button>
+    </div>
+  </div>
+
+  <!-- ───────────── Object viewer ───────────── -->
+  <div class="inspect" id="inspect" hidden>
+    <div class="inspect__pad" id="inspect-pad"></div>
+    <article class="inspect__card" role="dialog" aria-labelledby="ins-title">
+      <p class="kicker"><span class="mono">360°</span><span data-i18n="ins.kicker">افحص القطعة</span></p>
+      <h3 id="ins-title"></h3>
+      <p class="inspect__body" id="ins-body"></p>
+      <p class="inspect__hint" data-i18n="ins.hint">اسحب لتدويرها في كل اتجاه · العجلة للتقريب</p>
+      <button class="linkbtn" type="button" id="ins-close"><span data-i18n="ins.close">أعدها إلى مكانها</span><kbd>Esc</kbd></button>
+    </article>
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="sheet-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <!-- ───────────── Header ───────────── -->
+  <header class="top" id="top">
+    <a class="brand" href="#prologue" data-jump="0" aria-label="أساس العراق — الرئيسية">
+      <img class="brand__mark" src="/brand/mark.svg" alt="" width="40" height="40" />
+      <img class="brand__word" src="/brand/wordmark.svg" alt="أساس العراق للاستثمارات العقارية — IRAQ FOUNDATION" width="154" height="60" />
+    </a>
+    <nav class="nav" aria-label="الأقسام" data-i18n-aria="navLabel">
+      <a href="#about" data-jump="2"><span>02</span><b data-i18n="nav.about">من نحن</b></a>
+      <a href="#services" data-jump="3"><span>03</span><b data-i18n="nav.services">ما نقدّمه</b></a>
+      <a href="#projects" data-jump="5"><span>05</span><b data-i18n="nav.projects">المشاريع</b></a>
+      <a href="#contact" data-jump="7"><span>06</span><b data-i18n="nav.contact">اتصل بنا</b></a>
+    </nav>
+    <div class="tools">
+      <button class="tool tool--games" type="button" id="chip" aria-label="تحديات المهندس" data-i18n-aria="g.sum"><em class="towers" id="chip-towers" data-n="0" aria-hidden="true"><i></i><i></i><i></i></em></button>
+      <button class="tool tool--lang" type="button" id="lang" aria-label="English">EN</button>
+    </div>
+  </header>
+
+  <!-- ───────────── Level gauge (the lift) ───────────── -->
+  <aside class="gauge" aria-label="مستويات المبنى" data-i18n-aria="gaugeLabel">
+    <div class="gauge__rail"><i class="gauge__car"></i></div>
+    <ol class="gauge__stops">
+      <li><button type="button" data-jump="8"><b>+195.00</b><span data-i18n="lv.8">الهوية</span></button></li>
+      <li><button type="button" data-jump="7"><b>+174.00</b><span data-i18n="lv.7">القمّة</span></button></li>
+      <li><button type="button" data-jump="5"><b>+13.80</b><span data-i18n="lv.5">المعرض</span></button></li>
+      <li><button type="button" data-jump="4"><b>+9.60</b><span data-i18n="lv.4">المكتب الهندسي</span></button></li>
+      <li><button type="button" data-jump="3"><b>+5.40</b><span data-i18n="lv.3">الاستوديو</span></button></li>
+      <li><button type="button" data-jump="2"><b>±0.00</b><span data-i18n="lv.2">الاستقبال</span></button></li>
+      <li><button type="button" data-jump="1"><b>−8.40</b><span data-i18n="lv.1">الأساس</span></button></li>
+    </ol>
+  </aside>
+
+  <!-- ───────────── Title block ───────────── -->
+  <footer class="tblock" aria-hidden="true">
+    <div class="tblock__cell"><small data-i18n="tb.sheet">اللوحة</small><b id="tb-sheet">A-00</b></div>
+    <div class="tblock__cell"><small data-i18n="tb.level">المنسوب</small><b id="tb-level">+0.00</b></div>
+    <div class="tblock__cell"><small data-i18n="tb.time">الوقت</small><b id="tb-time">04:40</b></div>
+    <div class="tblock__cell tblock__cell--wide"><small data-i18n="tb.title">المشهد</small><b id="tb-title" data-i18n="scene.0">تمهيد</b></div>
+  </footer>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <!-- ───────────── The story ───────────── -->
+  <main id="story">
+
+    <!-- 0 · Prologue -->
+    <section class="ch ch--prologue" id="prologue" data-ch="0" style="--len:1.7">
+      <div class="ch__pin">
+        <div class="hero">
+          <p class="kicker rv"><span class="mono">2018 — </span><span data-i18n="hero.kicker">للاستثمارات العقارية</span></p>
+          <h1 class="hero__title rv" data-i18n="hero.title">أساس العراق</h1>
+          <p class="hero__line rv" data-i18n="hero.line">كلُّ صرحٍ عظيم يبدأ من أساسٍ متين.</p>
+          <div class="hero__cta rv">
+            <a class="btn btn--line" href="#foundation" data-jump="1"><span data-i18n="hero.cta">انزل إلى الأساس</span><i class="arrow arrow--down"></i></a>
+          </div>
+        </div>
+        <div class="scrollhint" aria-hidden="true"><i></i><span data-i18n="hero.scroll">مرِّر</span></div>
+      </div>
+    </section>
+
+    <!-- 1 · Foundation -->
+    <section class="ch" id="foundation" data-ch="1" style="--len:2.7">
+      <div class="ch__pin">
+        <article class="panel">
+          <p class="kicker rv"><span class="mono">01</span><span data-i18n="c1.kicker">المشهد الأول — الأساس</span></p>
+          <h2 class="rv" data-i18n-html="c1.title">من تحت الأرض <br />نبدأ</h2>
+          <p class="lead rv" data-i18n="c1.body">قبل أن يرتفع أيّ طابق، ننزل أولاً. في مشروع الفوز مول بكربلاء نفّذنا سرداباً من طابقين تحت الأرض بطريقة الركائز اللوحية الإنشائية (Structural Sheet Piles)، ليكون المشروع الأول في العراق الذي يُنفَّذ بهذه الطريقة.</p>
+          <dl class="facts rv">
+            <div><dt>02</dt><dd data-i18n="c1.f1">طابقان تحت الأرض</dd></div>
+            <div><dt data-i18n="c1.f2n">الأوّل</dt><dd data-i18n="c1.f2">في العراق بهذه الطريقة</dd></div>
+          </dl>
+          <button class="evidence rv" type="button" data-project="fawz">
+            <img src="/projects/fawz/09-t.webp" alt="" loading="lazy" width="640" height="480" />
+            <span><small data-i18n="c1.ev1">من الموقع — كربلاء</small><b data-i18n="c1.ev2">الركائز اللوحية أثناء التنفيذ</b></span>
+            <i class="arrow"></i>
+          </button>
+          <button class="play rv" type="button" data-game="pile">
+            <i class="play__ico" aria-hidden="true"></i>
+            <span><small data-i18n="g.tag">تحدّي المهندس</small><b data-i18n="g.pile.title">دقّ الركائز</b></span>
+            <em class="towers" data-n="0" aria-hidden="true"><i></i><i></i><i></i></em>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2 · Lobby -->
+    <section class="ch" id="about" data-ch="2" style="--len:2.5">
+      <div class="ch__pin">
+        <article class="panel">
+          <p class="kicker rv"><span class="mono">02</span><span data-i18n="c2.kicker">المشهد الثاني — من نحن</span></p>
+          <h2 class="rv" data-i18n-html="c2.title">شركة عراقية، <br />تأسّست عام 2018</h2>
+          <p class="lead rv" data-i18n="c2.body">أساس العراق إحدى الشركات الرائدة في الاستثمارات العقارية وأعمال الإنشاءات وتطوير البنية التحتية، بقدرة كاملة على تنفيذ كافة طلبات عملائنا بما يلبّي احتياجاتهم ومتطلباتهم.</p>
+          <dl class="facts facts--3 rv">
+            <div><dt>2018</dt><dd data-i18n="c2.f1">سنة التأسيس</dd></div>
+            <div><dt>03</dt><dd data-i18n="c2.f2">مجالات عمل</dd></div>
+            <div><dt>03</dt><dd data-i18n="c2.f3">محافظات: كربلاء، كركوك، الرمادي</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3 · Design studio -->
+    <section class="ch" id="services" data-ch="3" style="--len:2.5">
+      <div class="ch__pin">
+        <article class="panel">
+          <p class="kicker rv"><span class="mono">03</span><span data-i18n="c3.kicker">المشهد الثالث — ما نقدّمه</span></p>
+          <h2 class="rv" data-i18n-html="c3.title">ثلاثة مجالات، <br />ومعيار واحد</h2>
+          <ol class="services">
+            <li class="rv"><span class="mono">01</span><div><h3 data-i18n="c3.s1t">الاستثمارات العقارية</h3><p data-i18n="c3.s1">مشاريع سكنية وتجارية نستثمر فيها ونطوّرها من الفكرة حتى التسليم.</p></div></li>
+            <li class="rv"><span class="mono">02</span><div><h3 data-i18n="c3.s2t">أعمال الإنشاءات</h3><p data-i18n="c3.s2">تصميم وتنفيذ المباني والمجمّعات وفق أعلى المعايير وبأعلى جودة.</p></div></li>
+            <li class="rv"><span class="mono">03</span><div><h3 data-i18n="c3.s3t">تطوير البنية التحتية</h3><p data-i18n="c3.s3">شبكات المياه والكهرباء، تصريف مياه الأمطار، الطرق والأرصفة.</p></div></li>
+          </ol>
+          <button class="play rv" type="button" data-game="eye">
+            <i class="play__ico" aria-hidden="true"></i>
+            <span><small data-i18n="g.tag">تحدّي المهندس</small><b data-i18n="g.eye.title">عين المهندس</b></span>
+            <em class="towers" data-n="0" aria-hidden="true"><i></i><i></i><i></i></em>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4 · Engineering office -->
+    <section class="ch" id="team" data-ch="4" style="--len:2.5">
+      <div class="ch__pin">
+        <article class="panel">
+          <p class="kicker rv"><span class="mono">04</span><span data-i18n="c4.kicker">المشهد الرابع — الفريق والمعدّات</span></p>
+          <h2 class="rv" data-i18n-html="c4.title">الخبرة تسكن <br />في فريقنا</h2>
+          <p class="lead rv" data-i18n="c4.body">استشاريون ومهندسون وفنيون وعمال من ذوي الخبرة العلمية والعملية، ومعدّات وآليات حديثة تواكب البناء الحديث.</p>
+          <ul class="pillars rv">
+            <li data-i18n="c4.p1">أعلى المعايير</li>
+            <li data-i18n="c4.p2">أعلى جودة</li>
+            <li data-i18n="c4.p3">أسعار تنافسية</li>
+          </ul>
+          <button class="play rv" type="button" data-game="crane">
+            <i class="play__ico" aria-hidden="true"></i>
+            <span><small data-i18n="g.tag">تحدّي المهندس</small><b data-i18n="g.crane.title">الرافعة البرجية</b></span>
+            <em class="towers" data-n="0" aria-hidden="true"><i></i><i></i><i></i></em>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5 · Projects gallery -->
+    <section class="ch" id="projects" data-ch="5" style="--len:2.8">
+      <div class="ch__pin">
+        <article class="panel">
+          <p class="kicker rv"><span class="mono">05</span><span data-i18n="c5.kicker">المشهد الخامس — المشاريع</span></p>
+          <h2 class="rv" data-i18n-html="c5.title">ما بنيناه <br />يتحدّث عنّا</h2>
+          <ul class="plist">
+            <li class="rv"><button type="button" data-project="fawz"><span class="mono">01</span><span class="plist__t"><b data-i18n="p.fawz.short">الفوز مول</b><small data-i18n="p.fawz.meta">كربلاء — طابقان تحت الأرض، مول 5 طوابق، مبنى تجاري 9 طوابق</small></span><i class="arrow"></i></button></li>
+            <li class="rv"><button type="button" data-project="kirkuk"><span class="mono">02</span><span class="plist__t"><b data-i18n="p.kirkuk.short">مجمع ملينيوم كركوك السكني</b><small data-i18n="p.kirkuk.meta">كركوك — 1700 قطعة أرض سكنية ببنى تحتية كاملة</small></span><i class="arrow"></i></button></li>
+            <li class="rv"><button type="button" data-project="ramadi"><span class="mono">03</span><span class="plist__t"><b data-i18n="p.ramadi.short">بناية المصرف العراقي الإسلامي</b><small data-i18n="p.ramadi.meta">الرمادي — 500 م²، سرداب وخمسة طوابق</small></span><i class="arrow"></i></button></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6 · The ascent -->
+    <section class="ch ch--ascent" id="ascent" data-ch="6" style="--len:1.9">
+      <div class="ch__pin">
+        <div class="ascent">
+          <p class="kicker rv"><span data-i18n="c6.kicker">نواصل الصعود</span></p>
+          <div class="ascent__floor rv"><small data-i18n="c6.floor">الطابق</small><b id="lift-floor">05</b></div>
+          <div class="ascent__h mono rv"><span id="lift-h">+18.00</span> m</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · The summit -->
+    <section class="ch" id="contact" data-ch="7" style="--len:2.6">
+      <div class="ch__pin">
+        <article class="panel">
+          <p class="kicker rv"><span class="mono">06</span><span data-i18n="c7.kicker">المشهد السادس — اتصل بنا</span></p>
+          <h2 class="rv" data-i18n-html="c7.title">لنبنِ القادم <br />معاً</h2>
+          <p class="lead rv" data-i18n="c7.body">حدّثنا عن مشروعك، وفريقنا يتكفّل بالباقي.</p>
+          <ul class="contact rv">
+            <li><small data-i18n="c7.phone">الهاتف</small><a href="tel:+9647809131914" dir="ltr">+964 780 913 1914</a></li>
+            <li><small data-i18n="c7.email">البريد الإلكتروني</small><a href="mailto:info@asasaliraq.com" dir="ltr">info@asasaliraq.com</a></li>
+          </ul>
+          <div class="actions rv">
+            <a class="btn btn--gold" href="tel:+9647809131914"><span data-i18n="c7.call">اتصل الآن</span></a>
+            <a class="btn btn--line" href="mailto:info@asasaliraq.com"><span data-i18n="c7.mail">راسلنا</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 8 · Finale -->
+    <section class="ch ch--finale" id="finale" data-ch="8" style="--len:2.4">
+      <div class="ch__pin">
+        <div class="finale">
+          <img class="finale__word rv" src="/brand/wordmark.svg" alt="أساس العراق للاستثمارات العقارية — IRAQ FOUNDATION" width="308" height="120" />
+          <p class="finale__line rv" data-i18n="c8.line">من الأساس إلى القمّة.</p>
+          <p class="finale__games rv"><em class="towers" id="sum-towers" data-n="0" aria-hidden="true"><i></i><i></i><i></i></em><span id="sum-text"></span></p>
+          <div class="finale__foot rv">
+            <a href="tel:+9647809131914" dir="ltr">+964 780 913 1914</a>
+            <a href="mailto:info@asasaliraq.com" dir="ltr">info@asasaliraq.com</a>
+            <button type="button" class="linkbtn" data-jump="0"><span data-i18n="c8.top">العودة إلى البداية</span><i class="arrow arrow--up"></i></button>
+          </div>
+          <p class="finale__legal rv"><span dir="ltr">© IRAQ FOUNDATION. All rights reserved.</span><span data-i18n="c8.note">صور البناية وطوابقها تصوّر مولَّد بالذكاء الاصطناعي لهوية الشركة وليست مشروعاً قائماً. صور المشاريع حقيقية.</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────────── Loader ───────────── -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader__in">
+      <svg class="loader__mark" viewBox="0 0 1600 1600" aria-hidden="true"><path id="loader-path" d="" /></svg>
+      <img class="loader__word" src="/brand/wordmark.svg" alt="أساس العراق — IRAQ FOUNDATION" width="205" height="80" />
+      <div class="loader__bar"><i id="loader-bar"></i></div>
+      <p class="loader__txt mono"><span id="loader-pct">000</span><span data-i18n="load.txt">نُشيّد المشهد</span></p>
+    </div>
+  </div>
+
+  <!-- ───────────── Engineering challenges ───────────── -->
+  <div class="game" id="game" role="application" aria-labelledby="g-title" tabindex="-1" hidden>
+    <header class="game__top">
+      <div>
+        <p class="kicker"><span class="mono" id="g-no">G-01</span><span id="g-title"></span></p>
+        <p class="game__brief" id="g-brief"></p>
+      </div>
+      <button class="linkbtn" type="button" id="g-exit"><span data-i18n="g.exit">خروج</span><kbd>Esc</kbd></button>
+    </header>
+    <div class="game__stats" id="g-stats"></div>
+    <p class="game__hint" id="g-hint" aria-live="polite"></p>
+    <div class="game__stage" id="g-stage"></div>
+    <div class="game__result" id="g-result" hidden>
+      <div class="game__card">
+        <p class="kicker"><span data-i18n="g.result">النتيجة</span></p>
+        <div class="game__score"><b id="g-score">00</b><span>/ 100</span><em class="towers towers--lg" id="g-stars" data-n="0" aria-hidden="true"><i></i><i></i><i></i></em></div>
+        <p class="game__verdict" id="g-verdict"></p>
+        <ul class="mono" id="g-lines"></ul>
+        <p class="mono game__best" id="g-best"></p>
+        <div class="actions">
+          <button class="btn btn--gold" type="button" id="g-again"><span data-i18n="g.again">أعد المحاولة</span></button>
+          <button class="btn btn--line" type="button" id="g-back"><span data-i18n="g.back">عودة إلى الجولة</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── Project viewer ───────────── -->
+  <div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pv-title" hidden>
+    <div class="pv__stage">
+      <img id="pv-img" alt="" />
+      <button class="pv__nav pv__nav--prev" type="button" id="pv-prev" aria-label="السابق"><i class="arrow"></i></button>
+      <button class="pv__nav pv__nav--next" type="button" id="pv-next" aria-label="التالي"><i class="arrow"></i></button>
+      <p class="pv__count mono"><span id="pv-i">01</span> / <span id="pv-n">12</span></p>
+    </div>
+    <div class="pv__side">
+      <button class="pv__close" type="button" id="pv-close" aria-label="إغلاق"><i></i></button>
+      <p class="kicker"><span class="mono" id="pv-no">01</span><span id="pv-place">كربلاء</span></p>
+      <h2 id="pv-title"></h2>
+      <p class="lead" id="pv-body"></p>
+      <ul class="pv__facts" id="pv-facts"></ul>
+      <div class="pv__thumbs" id="pv-thumbs"></div>
+    </div>
+  </div>
+
+  <noscript><style>.loader{display:none}.ch{height:auto!important}.ch__pin{position:static;height:auto;padding:18vh 0}.rv{opacity:1!important;transform:none!important}</style></noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
